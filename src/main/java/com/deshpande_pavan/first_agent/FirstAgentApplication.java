@@ -10,8 +10,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 @EnableConfigurationProperties
 public class FirstAgentApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(FirstAgentApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(FirstAgentApplication.class, args);
+    }
 
 }

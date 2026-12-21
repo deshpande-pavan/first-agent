@@ -11,7 +11,8 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 public class AgentController {
 
-private final ChatClient simpleChatClient;
+    private final ChatClient simpleChatClient;
+
     public AgentController(ChatClient simpleChatClient) {
         this.simpleChatClient = simpleChatClient;
     }
@@ -19,7 +20,7 @@ private final ChatClient simpleChatClient;
     @GetMapping("/query")
     public AgentResponse query(@RequestParam String query) {
         log.info("Received request for query: {}", query);
-        String response =  simpleChatClient.prompt()
+        String response = simpleChatClient.prompt()
                 .user(query)
                 .call().content();
         return new AgentResponse(response);
