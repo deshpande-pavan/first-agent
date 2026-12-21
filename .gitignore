@@ -18,8 +18,31 @@
 *.zip
 *.tar.gz
 *.rar
-/.idea
-/target
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build tools
+build/
+bin/
+out/
+.mvn/
+
+# Maven
+target/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Machine-specific files
 hs_err_pid*
 replay_pid*
+

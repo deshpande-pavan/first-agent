@@ -1,0 +1,24 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: first-agent
+  threads:
+    virtual:
+      enabled: true
+  ai:
+    model:
+      chat: ${SPRING_AI_MODEL_CHAT:ollama}
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: gemma4:12b
+    systemone:
+      base-url: http://localhost:11434
+      decision:
+        model: nimble:latest
+      api-key: ollama
+      timeout: 60s
+      retry:
+        timeout: 120s
+
