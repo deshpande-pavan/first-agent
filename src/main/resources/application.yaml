@@ -1,8 +1,14 @@
 server:
   port: 8080
+
 spring:
   application:
     name: first-agent
+  datasource:
+    url: jdbc:mysql://localhost:3306/first_agent?createDatabaseIfNotExist=true
+    username: root
+    password:
+    driver-class-name: com.mysql.cj.jdbc.Driver
   threads:
     virtual:
       enabled: true
@@ -16,7 +22,9 @@ spring:
     session:
       allow-system-messages: false
       time-to-live: 60d
-
+      repository:
+        jdbc:
+          initialize-schema: always
     systemone:
       base-url: http://localhost:11434
       decision:
@@ -25,4 +33,3 @@ spring:
       timeout: 60s
       retry:
         timeout: 120s
-

@@ -23,12 +23,6 @@ import java.util.List;
 public class AgentConfig {
 
     @Bean
-    public SessionService sessionService() {
-        return DefaultSessionService.builder()
-                .sessionRepository(InMemorySessionRepository.builder().build()).build();
-    }
-
-    @Bean
     @Primary
     public ChatClient simpleChatClient(ChatClient.Builder chatClientBuilder) {
         log.info("Building ChatClient with no tools and no memory");
