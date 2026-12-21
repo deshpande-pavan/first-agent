@@ -33,7 +33,7 @@ spring:
   ai:
     ollama:
       base-url: http://localhost:11434
-      default-model: llama3
+      default-model: gemma4:12b
 ```
 
 #### Amazon Bedrock

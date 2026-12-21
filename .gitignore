@@ -27,6 +27,7 @@
 # OS files
 .DS_Store
 Thumbs.db
+agents.md
 
 # Build tools
 build/
