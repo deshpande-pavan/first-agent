@@ -10,7 +10,7 @@ public record SessionMemoryProperties(
         @DefaultValue("10") int keepTurns
 ) {
     public SessionMemoryProperties {
-        Assert.isTrue(keepTurns > 1, "compactAfterTurns must be > 0");
+        Assert.isTrue(keepTurns >= 1, "compactAfterTurns must be at least 1");
         Assert.isTrue(keepTurns < compactAfterTurns, "agent.memory.keepTurns must be less than agent.memory.compact-after-turns");
     }
 

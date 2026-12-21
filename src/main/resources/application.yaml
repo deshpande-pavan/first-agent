@@ -13,6 +13,8 @@ spring:
       base-url: http://localhost:11434
       chat:
         model: gemma4:12b
+    session:
+
     systemone:
       base-url: http://localhost:11434
       decision:

@@ -3,10 +3,10 @@ package com.deshpande_pavan.first_agent.config;
 import com.deshpande_pavan.first_agent.advisors.TokenCountAdvisor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.session.SessionService;
-import org.springframework.ai.session.SessionMemoryProperties;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.client.advisor.api.Advisor;
+import org.springframework.ai.session.MemorySessionRepository;
+import org.springframework.ai.session.SessionService;
 import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.ai.session.compaction.TurnCountTrigger;
 import org.springframework.ai.session.compaction.WindowCompactionStrategy;
@@ -21,6 +21,13 @@ import java.util.List;
 public class AgentConfig {
 
     @Bean
+    public SessionService sessionService() {
+        MemorySessionRepository memoryRepo = new MemorySessionRepository();
+        return SessionService.builder().sessionRepository(memoryRepo).build();
+    }
+
+    @Bean
+    @Primary
     public ChatClient simpleChatClient(ChatClient.Builder chatClientBuilder) {
         log.info("Building ChatClient with no tools and no memory");
         return chatClientBuilder
@@ -43,11 +50,16 @@ public class AgentConfig {
     }
 
     @Bean
-    public ChatClient agentChatClient(ChatClient.Builder chatClientBuilder
-    , SessionMemoryProperties sessionMemoryProperties, SessionService sessionService) {
+    public ChatClient agentChatClient(ChatClient.Builder chatClientBuilder,
+                                       SessionMemoryProperties sessionMemoryProperties,
+                                       SessionService sessionService) {
         log.info("Building Agent ChatClient");
         List<Advisor> advisors = new ArrayList<>(SessionAdvisors.builder(sessionService)
-                .compaction(new TurnCountTrigger(sessionMemoryProperties.compactAfterTurns()), WindowCompactionStrategy.builder().lastTurns(sessionMemoryProperties.keepTurns()).build()).build());
+                .compaction(new TurnCountTrigger(
+                        sessionMemoryProperties.compactAfterTurns()),
+                        WindowCompactionStrategy.builder().lastTurns(sessionMemoryProperties.keepTurns())
+                                .build())
+                .build());
 
         advisors.add(new SimpleLoggerAdvisor());
         advisors.add(new TokenCountAdvisor());

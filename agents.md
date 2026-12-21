@@ -8,10 +8,12 @@
 ## Usage
 
 When you say "commit", I should:
+
 1. `git add` the changes
 2. `git commit` with an appropriate message
 
 When you say "push", I should:
+
 1. `git add` the changes
 2. `git commit` with an appropriate message
 3. `git push` to the remote repository
