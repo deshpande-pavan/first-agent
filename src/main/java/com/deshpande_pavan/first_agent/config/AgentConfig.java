@@ -5,7 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.client.advisor.api.Advisor;
-import org.springframework.ai.session.MemorySessionRepository;
+import org.springframework.ai.session.DefaultSessionService;
+import org.springframework.ai.session.InMemorySessionRepository;
 import org.springframework.ai.session.SessionService;
 import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.ai.session.compaction.TurnCountTrigger;
@@ -23,8 +24,8 @@ public class AgentConfig {
 
     @Bean
     public SessionService sessionService() {
-        MemorySessionRepository memoryRepo = new MemorySessionRepository();
-        return SessionService.builder().sessionRepository(memoryRepo).build();
+        return DefaultSessionService.builder()
+                .sessionRepository(InMemorySessionRepository.builder().build()).build();
     }
 
     @Bean
@@ -52,12 +53,12 @@ public class AgentConfig {
 
     @Bean
     public ChatClient agentChatClient(ChatClient.Builder chatClientBuilder,
-                                       SessionMemoryProperties sessionMemoryProperties,
-                                       SessionService sessionService) {
+                                      SessionMemoryProperties sessionMemoryProperties,
+                                      SessionService sessionService) {
         log.info("Building Agent ChatClient");
         List<Advisor> advisors = new ArrayList<>(SessionAdvisors.builder(sessionService)
                 .compaction(new TurnCountTrigger(
-                        sessionMemoryProperties.compactAfterTurns()),
+                                sessionMemoryProperties.compactAfterTurns()),
                         WindowCompactionStrategy.builder().lastTurns(sessionMemoryProperties.keepTurns())
                                 .build())
                 .build());

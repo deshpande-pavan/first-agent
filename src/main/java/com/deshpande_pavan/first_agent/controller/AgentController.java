@@ -3,6 +3,7 @@ package com.deshpande_pavan.first_agent.controller;
 import com.deshpande_pavan.first_agent.response.AgentResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.api.MemoryAdvisor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -13,9 +14,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class AgentController {
 
     private final ChatClient simpleChatClient;
+    private final ChatClient agentChatClient;
 
-    public AgentController(@Qualifier("simpleChatClient") ChatClient simpleChatClient) {
+    public AgentController(@Qualifier("simpleChatClient") ChatClient simpleChatClient,
+                           @Qualifier("agentChatClient") ChatClient agentChatClient) {
         this.simpleChatClient = simpleChatClient;
+        this.agentChatClient = agentChatClient;
     }
 
     @GetMapping("/query")
@@ -27,5 +31,15 @@ public class AgentController {
         return new AgentResponse(response);
     }
 
+    @GetMapping("/chat")
+    public AgentResponse chat(@RequestParam String query,
+                              @RequestParam String conversationId) {
+        log.info("Received request for chat: {}", query);
+        String response = agentChatClient.prompt()
+                .user(query)
+                .advisors(a -> a.param(MemoryAdvisor.CONVERSATION_ID, conversationId))
+                .call().content();
+        return new AgentResponse(response);
+    }
 
 }
