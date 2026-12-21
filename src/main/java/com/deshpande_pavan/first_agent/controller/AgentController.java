@@ -1,11 +1,14 @@
 package com.deshpande_pavan.first_agent.controller;
 
+import com.deshpande_pavan.first_agent.response.AgentResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@Slf4j
 public class AgentController {
 
 private final ChatClient simpleChatClient;
@@ -14,9 +17,13 @@ private final ChatClient simpleChatClient;
     }
 
     @GetMapping("/query")
-    public String query(@RequestParam String query) {
-        return simpleChatClient.prompt()
+    public AgentResponse query(@RequestParam String query) {
+        log.info("Received request for query: {}", query);
+        String response =  simpleChatClient.prompt()
                 .user(query)
                 .call().content();
+        return new AgentResponse(response);
     }
+
+
 }
