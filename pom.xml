@@ -62,7 +62,7 @@
 
         <dependency>
             <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-session-advisor</artifactId>
+            <artifactId>spring-ai-spring-boot-starter-session</artifactId>
         </dependency>
 
         <dependency>
