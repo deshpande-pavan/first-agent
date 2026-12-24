@@ -40,7 +40,7 @@ public class WeatherApiClient {
             throw new IllegalArgumentException("City not found:'" + city + "'. Please check the city name and try again");
         } catch (HttpClientErrorException.Unauthorized ex) {
             log.error("Invalid weather api key (Status: {})", ex.getStatusCode(), ex);
-            throw new IllegalStateException("Invalid weather api key. Please check your WEATHER_API_KEY in application.yaml");
+            throw new IllegalStateException("Invalid weather api key. Please check the WEATHER_API_KEY in application.yaml");
         } catch (Exception ex) {
             log.error("Error while fetching weather for city: {}", city, ex);
             throw new RuntimeException("Error while fetching weather for city: " + city, ex);

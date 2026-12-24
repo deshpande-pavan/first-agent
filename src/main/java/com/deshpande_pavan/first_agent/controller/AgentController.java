@@ -1,7 +1,6 @@
 package com.deshpande_pavan.first_agent.controller;
 
 import com.deshpande_pavan.first_agent.response.AgentResponse;
-import com.deshpande_pavan.first_agent.tools.WeatherTools;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.api.MemoryAdvisor;
@@ -20,7 +19,7 @@ public class AgentController {
 
     public AgentController(@Qualifier("simpleChatClient") ChatClient simpleChatClient,
                            @Qualifier("agentChatClient") ChatClient agentChatClient,
-                           @Qualifier("weatherChatClient")ChatClient weatherChatClient) {
+                           @Qualifier("weatherChatClient") ChatClient weatherChatClient) {
         this.simpleChatClient = simpleChatClient;
         this.agentChatClient = agentChatClient;
         this.weatherChatClient = weatherChatClient;

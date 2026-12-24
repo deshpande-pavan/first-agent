@@ -29,7 +29,7 @@ public class WeatherTools {
         String windUnit = "imperial".equals(resolvedUnits) ? "mph" : "m/s";
         WeatherResponse response;
         try {
-             response = weatherApiClient.fetchWeather(city, resolvedUnits);
+            response = weatherApiClient.fetchWeather(city, resolvedUnits);
             WeatherResponse.Weather condition = response.weather().isEmpty() ?
                     new WeatherResponse.Weather("Unknown", "unknown")
                     : response.weather().getFirst();

@@ -98,7 +98,8 @@ Perform a conversational chat that maintains memory based on the provided `conve
 
 `GET /weather?query={query}`
 
-Get the current weather information using a query. This endpoint uses tools to retrieve weather data based on the location or question provided in the query.
+Get the current weather information using a query. This endpoint uses tools to retrieve weather data based on the
+location or question provided in the query.
 
 **Example Request:**
 `curl "http://localhost:8080/weather?query=What is the weather like in New York?"`

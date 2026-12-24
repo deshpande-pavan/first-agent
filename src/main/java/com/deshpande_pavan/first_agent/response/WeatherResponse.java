@@ -39,7 +39,7 @@ public record WeatherResponse(
             @JsonProperty("feels_like")
             double feelsLike,
             @JsonProperty("humidity")
-            double humidity,
+            int humidity,
             @JsonProperty("temp_min")
             double tempMin,
             @JsonProperty("temp_max")
