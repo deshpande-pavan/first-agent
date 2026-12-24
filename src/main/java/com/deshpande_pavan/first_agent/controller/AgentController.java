@@ -1,6 +1,7 @@
 package com.deshpande_pavan.first_agent.controller;
 
 import com.deshpande_pavan.first_agent.response.AgentResponse;
+import com.deshpande_pavan.first_agent.tools.WeatherTools;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.api.MemoryAdvisor;
@@ -15,11 +16,14 @@ public class AgentController {
 
     private final ChatClient simpleChatClient;
     private final ChatClient agentChatClient;
+    private final ChatClient weatherChatClient;
 
     public AgentController(@Qualifier("simpleChatClient") ChatClient simpleChatClient,
-                           @Qualifier("agentChatClient") ChatClient agentChatClient) {
+                           @Qualifier("agentChatClient") ChatClient agentChatClient,
+                           @Qualifier("weatherChatClient")ChatClient weatherChatClient) {
         this.simpleChatClient = simpleChatClient;
         this.agentChatClient = agentChatClient;
+        this.weatherChatClient = weatherChatClient;
     }
 
     @GetMapping("/query")
@@ -41,5 +45,15 @@ public class AgentController {
                 .call().content();
         return new AgentResponse(response);
     }
+
+    @GetMapping("/weather")
+    public AgentResponse weather(@RequestParam String query) {
+        log.info("Received request for weather: {}", query);
+        String response = weatherChatClient.prompt()
+                .user(query)
+                .call().content();
+        return new AgentResponse(response);
+    }
+
 
 }

@@ -1,6 +1,7 @@
 package com.deshpande_pavan.first_agent.config;
 
 import com.deshpande_pavan.first_agent.advisors.TokenCountAdvisor;
+import com.deshpande_pavan.first_agent.tools.WeatherTools;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
@@ -25,10 +26,26 @@ public class AgentConfig {
     public ChatClient simpleChatClient(ChatClient.Builder chatClientBuilder) {
         log.info("Building ChatClient with no tools and no memory");
         return chatClientBuilder
-                .defaultSystem("You are a concise and accurate assistant. Answer directly without unnecessary elaboration.")
+                .defaultSystem("""
+                            You are a concise and accurate assistant. Answer directly without unnecessary elaboration.
+                        """)
                 .defaultAdvisors(new TokenCountAdvisor(), new SimpleLoggerAdvisor())
                 .build();
     }
+
+    @Bean
+    public ChatClient weatherChatClient(ChatClient.Builder chatClientBuilder, WeatherTools weatherTools) {
+        log.info("Building weatherChatClient with no tools and no memory");
+        return chatClientBuilder
+                .defaultSystem("""
+                            You are a concise and accurate assistant. Answer directly without unnecessary elaboration.
+                            When asked about weather, always confirm the city name and user metric units unless the user specifies otherwise.
+                        """)
+                .defaultAdvisors(new TokenCountAdvisor(), new SimpleLoggerAdvisor())
+                .defaultTools(weatherTools)
+                .build();
+    }
+
 
     @Bean
     public ChatClient ragChatClient(ChatClient.Builder chatClientBuilder) {

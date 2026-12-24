@@ -33,3 +33,7 @@ spring:
       timeout: 60s
       retry:
         timeout: 120s
+weather:
+  api:
+    key: 2cce09ec59ad2ab8564a53b0bdc0029e
+    base-url: https://api.openweathermap.org/data/2.5
