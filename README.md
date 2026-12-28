@@ -14,11 +14,11 @@ capabilities.
 ## Technologies Used
 
 - **Java 25**
-- **Spring Boot 3.x**
+- **Spring Boot 4.x**
 - **Spring AI**
 - **Ollama**
 - **SystemOne**
-- **MySQL** (for Session Persistence)
+- **PostgreSQL** (for Session Persistence)
 - **Lombok**
 
 ## Getting Started
@@ -28,7 +28,8 @@ capabilities.
 - Java Development Kit (JDK) 25
 - Maven 3.8+
 - Access to an Ollama instance or SystemOne credentials
-- A running MySQL database (optional, for session storage)
+- A running PostgreSQL database (optional, for session storage), with a `first_agent` database
+- The `PG_DB_PASSWORD` environment variable set to the PostgreSQL password
 
 ### Installation
 
@@ -38,19 +39,45 @@ capabilities.
    cd first-agent
    ```
 
-2. Build the project:
+2. Create the database and set the PostgreSQL password:
+   ```bash
+   createdb first_agent
+   export PG_DB_PASSWORD="<your-postgres-password>"
+   ```
+
+3. Build the project:
    ```bash
    ./mvnw clean install
    ```
 
-3. Run the application:
+4. Run the application:
    ```bash
    ./mvnw spring-boot:run
    ```
 
 ## Configuration
 
-Configure your AI model providers in `src/main/resources/application.yaml`.
+Configure your AI model providers and datasource in `src/main/resources/application.yaml`.
+
+### Database Configuration
+
+Session persistence uses PostgreSQL via JDBC. The password is read from the `PG_DB_PASSWORD` environment variable:
+
+```yaml
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/first_agent
+    username: pavandeshpande
+    password: ${PG_DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  ai:
+    session:
+      repository:
+        jdbc:
+          initialize-schema: always
+```
+
+Set `PG_DB_PASSWORD` before starting the application (for example, in your shell profile) to avoid a missing-placeholder startup error.
 
 Example Ollama configuration:
 

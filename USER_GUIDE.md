@@ -17,12 +17,14 @@ First Agent is a Spring Boot application powered by Spring AI. It allows users t
 
 - **JDK 25**
 - **Maven 3.8+**
+- **PostgreSQL** (for JDBC session persistence)
 
 ### Local Development Setup
 
 1. Clone the repository.
-2. Build the project using `./mvnw clean install`.
-3. Configure your environment by editing `src/main/resources/application.yaml`.
+2. Create the `first_agent` database (`createdb first_agent`) and set the `PG_DB_PASSWORD` environment variable to your PostgreSQL password.
+3. Build the project using `./mvnw clean install`.
+4. Configure your environment by editing `src/main/resources/application.yaml`.
 
 ## Configuration Guide
 
@@ -57,6 +59,21 @@ spring:
         model: nimble:latest
       api-key: ollama
 ```
+
+### Database Configuration
+
+Session memory is persisted in PostgreSQL via Spring AI's JDBC session repository. Configure the connection in `src/main/resources/application.yaml`:
+
+```yaml
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/first_agent
+    username: pavandeshpande
+    password: ${PG_DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+```
+
+`PG_DB_PASSWORD` must be exported in your environment before running the application. The session tables (`ai_session`, `ai_session_event`, `ai_session_index`) are created automatically because `spring.ai.session.repository.jdbc.initialize-schema` is set to `always`.
 
 ### Session Memory Configuration
 
