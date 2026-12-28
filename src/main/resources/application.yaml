@@ -20,7 +20,7 @@ spring:
       chat:
         model: gemma4:12b
       embedding:
-        model: embeddinggemma
+        model: embeddinggemma-2
     session:
       allow-system-messages: false
       time-to-live: 60d
