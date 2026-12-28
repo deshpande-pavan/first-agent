@@ -55,7 +55,6 @@ public class WeatherTools {
             if (e.getMessage() != null && e.getMessage().contains("not found")) {
                 String capitalizedCity = Character.toUpperCase(city.charAt(0)) + city.substring(1);
                 log.debug("Trying capitalized city: {} -> {}", city, capitalizedCity);
-                response = weatherApiClient.fetchWeather(capitalizedCity, resolvedUnits);
             } else {
                 throw e;
             }

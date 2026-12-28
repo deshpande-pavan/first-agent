@@ -19,6 +19,8 @@ spring:
       base-url: http://localhost:11434
       chat:
         model: gemma4:12b
+      embedding:
+        model: embeddinggemma
     session:
       allow-system-messages: false
       time-to-live: 60d
@@ -33,7 +35,22 @@ spring:
       timeout: 60s
       retry:
         timeout: 120s
+    vectorstore:
+      pgvector:
+        index-type: hnsw
+        initialize-schema: true
+        dimensions: 768
+        distance-type: cosine_distance
 weather:
   api:
     key: 2cce09ec59ad2ab8564a53b0bdc0029e
     base-url: https://api.openweathermap.org/data/2.5
+
+logging:
+  level:
+    com.deshpande_pavan: DEBUG
+    com.deshoabde_pavan.service.RagService: DEBUG
+    org.springframework.ai.chat.client.advisor: DEBUG
+    org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor: DEBUG
+    org.springframework.ai.mcp: DEBUG
+

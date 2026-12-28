@@ -1,4 +1,4 @@
 package com.deshpande_pavan.first_agent.response;
 
-public record AskResponse() {
+public record AskResponse(String answer) {
 }

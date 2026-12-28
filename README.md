@@ -77,7 +77,8 @@ spring:
           initialize-schema: always
 ```
 
-Set `PG_DB_PASSWORD` before starting the application (for example, in your shell profile) to avoid a missing-placeholder startup error.
+Set `PG_DB_PASSWORD` before starting the application (for example, in your shell profile) to avoid a missing-placeholder
+startup error.
 
 Example Ollama configuration:
 
@@ -107,29 +108,206 @@ spring:
 
 `GET /query?query={query}`
 
-Perform a simple, stateless query to the AI.
+Perform a simple, stateless query to the AI. No conversation context is maintained.
+
+**Request Parameters:**
+
+- `query` (String): The user's question or request.
 
 **Example Request:**
-`curl "http://localhost:8080/query?query=What is the capital of France?"`
+
+```bash
+curl "http://localhost:8080/query?query=What is the capital of France?"
+```
+
+**Response Format:**
+
+```json
+{
+  "content": "The capital of France is Paris.",
+  "conversationId": null,
+  "timestamp": "2024-01-01T00:00:00Z"
+}
+```
 
 ### Chat Endpoint
 
 `GET /chat?query={query}&conversationId={conversationId}`
 
-Perform a conversational chat that maintains memory based on the provided `conversationId`.
+Perform a conversational chat that maintains memory based on the provided `conversationId`. The application retains
+context across multiple turns.
+
+**Request Parameters:**
+
+- `query` (String): The user's message.
+- `conversationId` (String): A unique identifier for the conversation (UUID format).
 
 **Example Request:**
-`curl "http://localhost:8080/chat?query=Who is the president of France?&conversationId=123"`
+
+```bash
+curl "http://localhost:8080/chat?query=Who is the president of France?&conversationId=123e4567-e89b-12d3-a456-426614174000"
+```
+
+**Conversation Flow Example:**
+
+1. First message: "Who is the president of France?"
+2. Second message: "What is their political party?"
+
+The AI will remember previous context in conversation 2.
 
 ### Weather API Endpoint
 
 `GET /weather?query={query}`
 
 Get the current weather information using a query. This endpoint uses tools to retrieve weather data based on the
-location or question provided in the query.
+location or question provided in the query. The system automatically determines if your query requires weather lookup.
+
+**Request Parameters:**
+
+- `query` (String): The user's weather-related query (e.g., "What is the weather in New York?").
 
 **Example Request:**
-`curl "http://localhost:8080/weather?query=What is the weather like in New York?"`
+
+```bash
+curl "http://localhost:8080/weather?query=What is the weather like in New York?"
+```
+
+**Response Format:**
+
+```json
+{
+  "weatherData": {
+    "location": "New York",
+    "temperature": 72,
+    "condition": "Sunny",
+    "humidity": 45,
+    "timestamp": "2024-01-01T00:00:00Z"
+  },
+  "conversationId": null,
+  "timestamp": "2024-01-01T00:00:00Z"
+}
+```
+
+### RAG API Endpoints
+
+The Retrieval-Augmented Generation (RAG) endpoints enable context-aware question answering by retrieving relevant
+information from an indexed vector store.
+
+## POST /api/rag/ingest
+
+Ingest text chunks into the vector store for later retrieval and question answering.
+
+**Request Parameters:**
+
+- `texts` (Array<String>): A list of text chunks to ingest. Each chunk should be a coherent passage of text.
+
+**Example Request:**
+
+```bash
+curl -X POST "http://localhost:8080/api/rag/ingest" \
+  -H "Content-Type: application/json" \
+  -d '[
+    "The First Agent is a Spring Boot application powered by Spring AI.",
+    "It enables intelligent conversational interactions with various LLMs.",
+    "The system supports both stateless queries and persistent conversations.",
+    "Weather information can be retrieved using the /weather endpoint."
+  ]'
+```
+
+**Response Format:**
+
+```json
+{
+  "textSize": 4,
+  "ingestedAt": "2024-01-01T00:00:00Z"
+}
+```
+
+**Notes:**
+
+- The API accepts text chunks as an array. Each chunk becomes a document in the vector store.
+- Documents are indexed for semantic similarity search.
+- Ingested documents persist until the application is restarted (unless using external persistence).
+- Empty or null arrays will throw an `IllegalArgumentException`.
+
+## GET /api/rag/ask
+
+Ask questions using Retrieval-Augmented Generation. The system retrieves relevant documents from the vector store and
+generates an answer based on them.
+
+**Request Parameters:**
+
+- `question` (String): The question to ask. Must be a non-empty string.
+
+**Example Request:**
+
+```bash
+curl "http://localhost:8080/api/rag/ask?question=How does the application work?"
+```
+
+**Response Format:**
+
+```json
+{
+  "answer": "The First Agent is a Spring Boot application that uses Spring AI to enable conversational interactions with LLMs. It supports both stateless queries and persistent conversations with memory, along with specialized endpoints like /weather for weather data and /api/rag/ask for retrieval-augmented question answering.",
+  "sources": [
+    {
+      "id": "chunk-id-1",
+      "text": "The First Agent is a Spring Boot application powered by Spring AI.",
+      "score": 0.95
+    }
+  ],
+  "topK": 4,
+  "retrievalTimeMs": 234
+}
+```
+
+**Request Example:**
+
+```bash
+curl "http://localhost:8080/api/rag/ask?question=What is the weather API?"
+```
+
+**Notes:**
+
+- The system retrieves up to `topK` (default: 4) relevant documents based on semantic similarity.
+- Retrieved documents are concatenated and passed as context to the LLM.
+- The answer is generated based on both the retrieved context and your question.
+- If no relevant documents are found, the AI will generate a response based on its training data.
+- Empty or blank questions will throw an `IllegalArgumentException`.
+
+## RAG Best Practices
+
+1. **Chunk Size**: Break text into meaningful paragraphs (50-200 words each) for better retrieval accuracy.
+2. **Context Quality**: Well-structured, clear documents yield better answers.
+3. **TopK Tuning**: Adjust the `topK` parameter based on your document count and question complexity.
+4. **Index Management**: Regularly update the vector store with new information for up-to-date answers.
+
+## RAG API Endpoints
+
+### Ingest Endpoint
+
+`POST /api/rag/ingest`
+
+Ingest text chunks into the vector store for later retrieval. Accepts a JSON array of strings.
+
+**Example Request:**
+
+```bash
+curl -X POST "http://localhost:8080/api/rag/ingest" \
+  -H "Content-Type: application/json" \
+  -d '["chunk1", "chunk2"]'
+```
+
+### Ask Endpoint
+
+`GET /api/rag/ask?question={question}`
+
+Ask a question using Retrieval-Augmented Generation. The system retrieves relevant documents from the vector store and
+generates an answer based on them.
+
+**Example Request:**
+`curl "http://localhost:8080/api/rag/ask?question=How does the weather API work?"`
 
 ## License
 
