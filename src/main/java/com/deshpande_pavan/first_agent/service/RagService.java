@@ -60,7 +60,7 @@ public class RagService {
         relevant.forEach(document -> log.debug("Chunk id={} chars={} score={}",
                 document.getId(),
                 document.getText() != null ? document.getText().length() : 0,
-                document.getMetadata().getOrDefault("score", "n/a")));
+                document.getScore() != null ? document.getScore().doubleValue() : "0.0"));
 
         String context = relevant.stream().map(Document::getText).collect(Collectors.joining("\n\n---\n\n"));
 

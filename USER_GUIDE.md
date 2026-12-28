@@ -114,18 +114,21 @@ Use this for ongoing conversations where the assistant needs to remember previou
 
 ### Weather API
 
-Get weather information using a query-based approach with tool support. The system automatically detects weather-related queries and uses the appropriate tools to fetch current weather data.
+Get weather information using a query-based approach with tool support. The system automatically detects weather-related
+queries and uses the appropriate tools to fetch current weather data.
 
 - **Endpoint**: `GET /weather?query={query}`
 - **Parameters**:
     - `query` (String): The user's weather query (e.g., "What is the weather in New York?", "Will it rain today?").
 
 **Example Request:**
+
 ```bash
 curl "http://localhost:8080/weather?query=What is the weather in New York?"
 ```
 
 **Response Format:**
+
 ```json
 {
   "weatherData": {
@@ -142,15 +145,18 @@ curl "http://localhost:8080/weather?query=What is the weather in New York?"
 
 ### RAG API Guide
 
-The Retrieval-Augmented Generation (RAG) feature enables context-aware question answering. The system stores text chunks in a vector store and retrieves relevant information to generate accurate answers.
+The Retrieval-Augmented Generation (RAG) feature enables context-aware question answering. The system stores text chunks
+in a vector store and retrieves relevant information to generate accurate answers.
 
 ## Overview
 
 The RAG workflow consists of two main operations:
+
 1. **Ingestion**: Add documents/chunks to the vector store for future retrieval.
 2. **Query**: Ask questions that leverage the stored knowledge.
 
-This approach improves answer quality by grounding responses in your own context rather than relying solely on general training data.
+This approach improves answer quality by grounding responses in your own context rather than relying solely on general
+training data.
 
 ## POST /api/rag/ingest
 
@@ -159,9 +165,11 @@ Add text chunks to the vector store for later retrieval and question answering.
 **Endpoint**: `POST /api/rag/ingest`
 
 **Request Headers:**
+
 - `Content-Type: application/json`
 
 **Request Body:**
+
 ```json
 [
   "Chunk 1 of your text content.",
@@ -171,9 +179,11 @@ Add text chunks to the vector store for later retrieval and question answering.
 ```
 
 **Parameters:**
+
 - `texts` (Array<String>): A list of text chunks to ingest. Each chunk represents a coherent passage of information.
 
 **Example Request:**
+
 ```bash
 curl -X POST "http://localhost:8080/api/rag/ingest" \
   -H "Content-Type: application/json" \
@@ -186,6 +196,7 @@ curl -X POST "http://localhost:8080/api/rag/ingest" \
 ```
 
 **Response:**
+
 ```json
 {
   "textSize": 4,
@@ -194,6 +205,7 @@ curl -X POST "http://localhost:8080/api/rag/ingest" \
 ```
 
 **Detailed Example with Documentation:**
+
 ```bash
 curl -X POST "http://localhost:8080/api/rag/ingest" \
   -H "Content-Type: application/json" \
@@ -205,24 +217,29 @@ curl -X POST "http://localhost:8080/api/rag/ingest" \
 ```
 
 **Error Handling:**
+
 - Returns `400 Bad Request` if the array is null or empty.
 - Message: "texts must not be null or empty"
 
 ## GET /api/rag/ask
 
-Ask questions using Retrieval-Augmented Generation. The system retrieves relevant documents from the vector store and generates an answer based on them.
+Ask questions using Retrieval-Augmented Generation. The system retrieves relevant documents from the vector store and
+generates an answer based on them.
 
 **Endpoint**: `GET /api/rag/ask?question={question}`
 
 **Parameters:**
+
 - `question` (String): The question to ask. Must be a non-empty string.
 
 **Example Request:**
+
 ```bash
 curl "http://localhost:8080/api/rag/ask?question=What is Spring AI?"
 ```
 
 **Response Format:**
+
 ```json
 {
   "answer": "Spring AI is a Spring project that enables integration of LLMs (Large Language Models) and other AI technologies. It provides building blocks like chat clients, prompt templates, and document stores to simplify complex AI interactions with standard Java APIs.",
@@ -245,17 +262,22 @@ curl "http://localhost:8080/api/rag/ask?question=What is Spring AI?"
 ```
 
 **Detailed Request Example:**
+
 ```bash
 curl "http://localhost:8080/api/rag/ask?question=How do I configure the application for multiple LLM providers?"
 ```
 
 **Workflow Explanation:**
-1. **Retrieval Phase**: The system searches the vector store for documents semantically similar to your question (top K matches, default 4).
+
+1. **Retrieval Phase**: The system searches the vector store for documents semantically similar to your question (top K
+   matches, default 4).
 2. **Context Building**: Retrieved documents are concatenated with separators into a context string.
-3. **Generation Phase**: An LLM prompt is constructed: "Context: [documents]\nQuestion: [your question]" and the model generates an answer.
+3. **Generation Phase**: An LLM prompt is constructed: "Context: [documents]\nQuestion: [your question]" and the model
+   generates an answer.
 4. **Response**: The answer and metadata about retrieval sources are returned.
 
 **Request Error Handling:**
+
 - Returns `400 Bad Request` if the question is null or blank.
 - Message: "question must not be null or blank"
 
@@ -270,10 +292,13 @@ The default retrieval limit (`topK`) can be adjusted in the `RagService.askQuest
 ragService.askQuestion(question); // Uses topK = 4
 
 // Custom topK value
-ragService.askQuestion(question, 8); // Retrieves up to 8 documents
+ragService.
+
+askQuestion(question, 8); // Retrieves up to 8 documents
 ```
 
 **Best Practices:**
+
 - **Small datasets**: Use lower `topK` (2-4) for faster responses.
 - **Large datasets**: Use higher `topK` (6-10) for more comprehensive answers.
 - **Balanced approach**: Default `topK = 4` works well for most scenarios.
@@ -288,6 +313,7 @@ For optimal RAG performance:
 4. **No Overlap**: Avoid excessive duplication between chunks.
 
 **Example:**
+
 ```json
 [
   "The First Agent is a Spring Boot application powered by Spring AI.",
@@ -302,7 +328,8 @@ For optimal RAG performance:
 1. **Pre-populate Index**: Before using the `/ask` endpoint, ingest relevant documents.
 2. **Monitor Retrieval Time**: Track how quickly documents are retrieved (logged in `RagService`).
 3. **Validate Sources**: Check returned `sources` to understand which information influenced the answer.
-4. **Handle Empty Results**: If no relevant documents are found, the AI may generate responses based on training data alone.
+4. **Handle Empty Results**: If no relevant documents are found, the AI may generate responses based on training data
+   alone.
 
 ## RAG Use Cases
 
